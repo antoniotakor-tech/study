@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dellovo Care Box Simulator</title>
+<style>
+:root{--bg:#f3ece1;--card:#fbf7f0;--ink:#2b2218;--mute:#7a6a58;--line:#e0d4c2;--acc:#8a4b2a;--acc2:#b98a5a;--ok:#5d7a4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.45}
+header{display:flex;align-items:center;gap:14px;padding:20px 16px;max-width:1100px;margin:auto}
+.logo{width:44px;height:44px}
+h1{font-size:1.4rem;margin:0;letter-spacing:.04em}
+header small{color:var(--mute);display:block;font-style:italic}
+main{max-width:1100px;margin:auto;padding:0 16px 40px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:1rem;margin:0 0 12px;text-transform:uppercase;letter-spacing:.1em;color:var(--acc)}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:inherit;cursor:pointer;margin-top:14px}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-left:8px}
+svg{width:100%;height:auto;max-height:420px;display:block}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.steps li{padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:.88rem;color:var(--mute)}
+.steps li.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.steps li.done{color:var(--ok);border-color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stat b{display:block;font-size:1.3rem}.stat span{font-size:.75rem;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc2)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+.big{font-size:1.8rem;color:var(--acc)}
+.note{font-size:.8rem;color:var(--mute);margin-top:8px}
+.warn{color:#a33;font-size:.85rem;min-height:1.2em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@keyframes sweep{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes pulse{50%{opacity:.25}}
+.brush.run{animation:sweep .7s ease-in-out infinite}
+.air.run{stroke-dasharray:6 6;animation:flow .8s linear infinite}
+.ion.run{animation:pulse 1s infinite}
+.hide{opacity:0}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 48 48" aria-label="Castle logo placeholder"><path d="M6 42V16h6v5h4v-5h6v5h4v-5h6v5h4v-5h6v26z" fill="#8a4b2a"/><path d="M20 42v-9a4 4 0 018 0v9z" fill="#f3ece1"/></svg>
+  <div><h1>DELLOVO · CARE BOX</h1><small>Napoli — simulator of a subscription-only leather care cabinet (concept, not validated)</small></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Cabinet</h2>
+    <svg viewBox="0 0 300 400" role="img" aria-label="Cabinet with one shoe bay">
+      <rect x="40" y="10" width="220" height="380" rx="14" fill="#4a3526"/>
+      <rect x="55" y="40" width="190" height="260" rx="8" fill="#e9dfcf"/>
+      <text x="150" y="28" text-anchor="middle" fill="#d9c3a0" font-size="11" letter-spacing="3">DELLOVO</text>
+      <!-- shoe tree + shoe -->
+      <rect x="85" y="220" width="130" height="8" rx="4" fill="#9c8468"/>
+      <path id="shoe" d="M85 220 V190 Q85 170 110 168 L150 165 Q175 150 200 185 Q220 200 215 220 Z" fill="#6b3a1e"/>
+      <g id="brushG"><rect class="brush" id="brush" x="110" y="130" width="80" height="14" rx="4" fill="#c9a36a"/><line x1="150" y1="144" x2="150" y2="165" stroke="#c9a36a" stroke-width="3"/></g>
+      <rect id="sole" x="95" y="232" width="110" height="10" rx="3" fill="#a07a50" class="hide"/>
+      <circle id="drop" cx="150" cy="120" r="5" fill="#e3b04b" class="hide"/>
+      <g id="air" stroke="#6fa8c7" stroke-width="3" fill="none" class="hide"><path class="air" id="airp" d="M120 205 q15 -12 30 0 t30 0"/><path class="air" d="M120 190 q15 -12 30 0 t30 0"/></g>
+      <g id="ion" class="hide"><circle class="ion" cx="105" cy="150" r="4" fill="#7c5cbf"/><circle class="ion" cx="195" cy="140" r="4" fill="#7c5cbf"/><circle class="ion" cx="210" cy="175" r="3" fill="#7c5cbf"/></g>
+      <rect x="55" y="310" width="190" height="60" rx="8" fill="#2f2218"/>
+      <text id="disp" x="150" y="346" text-anchor="middle" fill="#e9c88f" font-size="14" font-family="monospace">READY</text>
+    </svg>
+    <ol class="steps" id="steps">
+      <li>1 · Soft brushing of the upper</li>
+      <li>2 · Waterless sole cleaning</li>
+      <li>3 · Conditioner dose</li>
+      <li>4 · Slow cool inside-out drying</li>
+      <li>5 · Gentle ionisation</li>
+    </ol>
+    <div class="bar"><i id="prog"></i></div>
+  </section>
+
+  <section class="card">
+    <h2>Controls</h2>
+    <label for="leather">Leather type</label>
+    <select id="leather"><option value="calf">Smooth calf</option><option value="suede">Suede</option><option value="patent">Patent</option></select>
+    <div class="grid2">
+      <div><label for="size">Shoe size (EU): <b id="sizeV">42</b></label><input type="range" id="size" min="39" max="47" value="42"></div>
+      <div><label for="press">Brush pressure limit: <b id="pressV">–</b></label><input type="range" id="press" min="1" max="10" value="5"></div>
+    </div>
+    <div class="warn" id="warn"></div>
+    <button id="start">Start cycle</button><button id="stop" class="ghost" disabled>Stop</button>
+    <h2 style="margin-top:22px">Live panel</h2>
+    <div class="stats">
+      <div class="stat"><b id="hum">–</b><span>Shoe humidity %</span></div>
+      <div class="stat"><b id="temp">–</b><span>Air °C (cap 30)</span></div>
+      <div class="stat"><b id="time">0:00</b><span>Cycle time</span></div>
+    </div>
+    <p class="note">Drying ends on a humidity reading (target ≤ 45%), not a timer. Air temperature is hard-capped at 30 °C. Door interlock and brush force limit stop the cycle automatically.</p>
+  </section>
+
+  <section class="card">
+    <h2>Subscription</h2>
+    <table id="cons"></table>
+    <p style="margin:12px 0 0">Estimated monthly price</p>
+    <div class="big" id="price">–</div>
+    <p class="note">Illustrative figures only; the real price is an open question.</p>
+  </section>
+
+  <section class="card">
+    <h2>Payback calculator</h2>
+    <div class="grid2">
+      <div><label for="build">Unit build cost (€)</label><input type="number" id="build" value="900" min="0"></div>
+      <div><label for="fee">Monthly fee (€)</label><input type="number" id="fee" value="39" min="0"></div>
+      <div><label for="ccost">Monthly consumables cost (€)</label><input type="number" id="ccost" value="12" min="0"></div>
+      <div><label for="churn">Monthly churn (%)</label><input type="number" id="churn" value="3" min="0" max="100" step="0.5"></div>
+    </div>
+    <p style="margin:14px 0 0">Payback</p>
+    <div class="big" id="payback">–</div>
+    <p class="note" id="pbnote"></p>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const LEATHER={
+  calf:{name:'smooth calf',maxP:7,dry:14,cons:{'Conditioner':3.5,'Cream':2.5,'Brush heads':1.5,'Filter':1.5},base:1.0},
+  suede:{name:'suede',maxP:3,dry:16,cons:{'Conditioner':2.0,'Cream':0.0,'Brush heads':2.5,'Filter':1.5},base:1.0},
+  patent:{name:'patent',maxP:2,dry:10,cons:{'Conditioner':1.5,'Cream':2.0,'Brush heads':1.0,'Filter':1.5},base:1.0}
+};
+const STEPS=[6,5,3,16,5]; // seconds per step in simulation (drying is humidity-driven)
+let run=null;
+
+function cfg(){return LEATHER[$('leather').value]}
+function effPress(){return Math.min(+$('press').value,cfg().maxP)}
+function refresh(){
+  const c=cfg(),p=+$('press').value;
+  $('sizeV').textContent=$('size').value;
+  $('pressV').textContent=effPress()+'/10';
+  $('warn').textContent=p>c.maxP?`Limited to ${c.maxP}/10 for ${c.name} — higher pressure would damage the finish.`:'';
+  let tot=0,html='';
+  for(const [k,v] of Object.entries(c.cons)){tot+=v;html+=`<tr><td>${k}</td><td>€${v.toFixed(2)}</td></tr>`}
+  $('cons').innerHTML=html+`<tr><td><b>Monthly consumables</b></td><td><b>€${tot.toFixed(2)}</b></td></tr>`;
+  const price=Math.round((tot*1.6+27)/1)*1;
+  $('price').textContent='€'+price+' / month';
+  payback(tot);
+}
+function payback(tot){
+  const build=+$('build').value,fee=+$('fee').value,cc=+$('ccost').value,churn=Math.min(+$('churn').value,100)/100;
+  const net=fee-cc;
+  if(net<=0){$('payback').textContent='Never';$('pbnote').textContent='Fee does not cover consumables.';return}
+  // expected cumulative margin with churn: sum net*(1-churn)^m
+  let cum=0,m=0;
+  while(cum<build&&m<600){cum+=net*Math.pow(1-churn,m);m++}
+  const simple=build/net;
+  if(cum<build){$('payback').textContent='Never';$('pbnote').textContent=`With ${(churn*100).toFixed(1)}% churn the average customer never repays the box (ceiling ≈ €${Math.round(net/(churn||1e-9))}).`;return}
+  $('payback').textContent=m+' months';
+  $('pbnote').textContent=`Net margin €${net.toFixed(0)}/month; ${simple.toFixed(1)} months with zero churn. Target rule of thumb: 12–18 months.`;
+}
+function fmt(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function show(ids,on){ids.forEach(i=>$(i).classList.toggle('hide',!on))}
+function setStep(i){
+  [...$('steps').children].forEach((li,j)=>{li.className=j<i?'done':j===i?'on':''});
+  const run_=(el,b)=>$(el).classList.toggle('run',b);
+  run_('brush',i===0);run_('airp',i===3);
+  show(['sole'],i===1);show(['drop'],i===2);show(['air'],i===3);show(['ion'],i===4);
+  $('brushG').style.opacity=i===0?1:.25;
+  $('disp').textContent=['BRUSHING','SOLE CLEAN','CONDITION','DRYING','IONISING','DONE ✓'][Math.min(i,5)];
+}
+function start(){
+  const c=cfg(),p=effPress();
+  run={step:0,t:0,stepT:0,hum:18+Math.random()*0,temp:22,total:0,tick:null};
+  run.hum=20;
+  $('start').disabled=true;$('stop').disabled=false;
+  ['leather','size','press'].forEach(i=>$(i).disabled=true);
+  setStep(0);
+  const dt=0.25;
+  run.tick=setInterval(()=>{
+    run.t+=dt;run.stepT+=dt;
+    // sim: brushing time scales with pressure (lower = longer pass), humidity rises with conditioner
+    const dur=[STEPS[0]*(1+(10-p)*0.05),STEPS[1],STEPS[2],null,STEPS[4]];
+    if(run.step===2)run.hum=Math.min(60,run.hum+0.9*dt*3);
+    if(run.step===3){
+      run.temp=Math.min(30,run.temp+0.5*dt);                     // hard cap
+      run.hum=Math.max(38,run.hum-(run.hum-38)*0.12*dt-0.05);    // approaches target
+      if(run.hum<=45)next();
+    }else{
+      run.temp=Math.max(22,run.temp-0.2*dt);
+      if(dur[run.step]!=null&&run.stepT>=dur[run.step])next();
+    }
+    $('hum').textContent=run.hum.toFixed(0);
+    $('temp').textContent=run.temp.toFixed(1);
+    $('time').textContent=fmt(run.t*8); // 1 sim-second ≈ 8 real seconds
+    $('prog').style.width=Math.min(100,run.step*20+(run.step===3?(60-run.hum)/(60-45)*20:Math.min(1,run.stepT/(dur[run.step]||1))*20))+'%';
+  },250);
+}
+function next(){
+  run.step++;run.stepT=0;
+  if(run.step>4)return finish(true);
+  setStep(run.step);
+}
+function finish(ok){
+  clearInterval(run.tick);
+  setStep(ok?5:-1);
+  if(ok){[...$('steps').children].forEach(li=>li.className='done');$('prog').style.width='100%'}
+  else{$('disp').textContent='STOPPED';$('prog').style.width='0'}
+  $('start').disabled=false;$('stop').disabled=true;
+  ['leather','size','press'].forEach(i=>$(i).disabled=false);
+}
+$('start').onclick=start;
+$('stop').onclick=()=>finish(false);
+['leather','size','press','build','fee','ccost','churn'].forEach(i=>$(i).addEventListener('input',refresh));
+refresh();
+</script>
+</body>
+</html>
